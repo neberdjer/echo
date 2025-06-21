@@ -1,0 +1,18 @@
+stages:
+  - quality
+
+biome:
+  stage: quality
+  tags:
+    - ubuntu-latest
+  before_script:
+    # Install Bun
+    - curl -fsSL https://bun.sh/install | bash
+    - export BUN_INSTALL="$HOME/.bun"
+    - export PATH="$BUN_INSTALL/bin:$PATH"
+  script:
+    - bun install
+    - bunx biome ci . --verbose
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "push"
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
