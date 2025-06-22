@@ -404,4 +404,4 @@ This project uses:
 
 ## License
 
-BSD 3-Clause [License](License)
+BSD 3-Clause [License](LICENSE)
