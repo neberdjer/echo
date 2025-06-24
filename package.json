@@ -35,13 +35,13 @@
 	"files": ["dist", "README.md", "LICENSE"],
 	"repository": {
 		"type": "git",
-		"url": "https://git.creations.works/atums/echo"
+		"url": "https://heliopolis.live/atums/echo"
 	},
 	"keywords": ["logger", "logging", "typescript", "nodejs", "structured"],
 	"author": "creations.works",
-	"homepage": "https://git.creations.works/atums/echo",
+	"homepage": "https://heliopolis.live/atums/echo",
 	"bugs": {
-		"url": "https://git.creations.works/atums/echo/issues"
+		"url": "https://heliopolis.live/atums/echo/issues"
 	},
 	"dependencies": {
 		"date-fns-tz": "latest"

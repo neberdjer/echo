@@ -389,14 +389,14 @@ This project uses:
 <details>
 <summary>Logger preview (pretty)</summary>
 
-![Logger preview](https://git.creations.works/atums/echo/media/branch/main/demo/image.png)
+![Logger preview](https://heliopolis.live/atums/echo/-/raw/main/demo/image.png)
 
 </details>
 
 <details>
 <summary>Logger preview (no pretty)</summary>
 
-![Logger preview no-pretty](https://git.creations.works/atums/echo/media/branch/main/demo/image-no-pretty.png)
+![Logger preview no-pretty](https://heliopolis.live/atums/echo/-/raw/main/demo/image-no-pretty.png)
 
 </details>
 
