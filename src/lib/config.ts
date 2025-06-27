@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 
-import type { LogLevel, LoggerConfig } from "#types";
+import type { LoggerConfig, LogLevel } from "#types";
 
 const logLevelValues = {
 	trace: 10,
@@ -25,22 +25,96 @@ const defaultLevelColor: Record<LogLevel, keyof typeof ansiColors> = {
 
 const ansiColors: Record<string, string> = {
 	reset: "\x1b[0m",
+
+	// text styles
 	dim: "\x1b[2m",
 	bright: "\x1b[1m",
+	bold: "\x1b[1m",
+	italic: "\x1b[3m",
+	underline: "\x1b[4m",
+	inverse: "\x1b[7m",
+	hidden: "\x1b[8m",
+	strikethrough: "\x1b[9m",
+
+	// regular colors (30-37)
 	black: "\x1b[30m",
 	red: "\x1b[31m",
 	green: "\x1b[32m",
 	yellow: "\x1b[33m",
 	blue: "\x1b[34m",
 	magenta: "\x1b[35m",
+	purple: "\x1b[35m", // alias for magenta
 	cyan: "\x1b[36m",
 	white: "\x1b[37m",
+
+	// bold colors (1;30-37)
+	boldBlack: "\x1b[1;30m",
+	boldRed: "\x1b[1;31m",
+	boldGreen: "\x1b[1;32m",
+	boldYellow: "\x1b[1;33m",
+	boldBlue: "\x1b[1;34m",
+	boldMagenta: "\x1b[1;35m",
+	boldPurple: "\x1b[1;35m", // alias for bold magenta
+	boldCyan: "\x1b[1;36m",
+	boldWhite: "\x1b[1;37m",
+
+	// underline colors (4;30-37)
+	underlineBlack: "\x1b[4;30m",
+	underlineRed: "\x1b[4;31m",
+	underlineGreen: "\x1b[4;32m",
+	underlineYellow: "\x1b[4;33m",
+	underlineBlue: "\x1b[4;34m",
+	underlineMagenta: "\x1b[4;35m",
+	underlinePurple: "\x1b[4;35m", // alias for underline magenta
+	underlineCyan: "\x1b[4;36m",
+	underlineWhite: "\x1b[4;37m",
+
+	// background colors (40-47)
+	bgBlack: "\x1b[40m",
+	bgRed: "\x1b[41m",
+	bgGreen: "\x1b[42m",
+	bgYellow: "\x1b[43m",
+	bgBlue: "\x1b[44m",
+	bgMagenta: "\x1b[45m",
+	bgPurple: "\x1b[45m", // alias for bg magenta
+	bgCyan: "\x1b[46m",
+	bgWhite: "\x1b[47m",
+
+	// high intensity colors (90-97)
 	gray: "\x1b[90m",
-	bold: "\x1b[1m",
-	underline: "\x1b[4m",
-	inverse: "\x1b[7m",
-	hidden: "\x1b[8m",
-	strikethrough: "\x1b[9m",
+	brightBlack: "\x1b[90m", // alias for gray
+	brightRed: "\x1b[91m",
+	brightGreen: "\x1b[92m",
+	brightYellow: "\x1b[93m",
+	brightBlue: "\x1b[94m",
+	brightMagenta: "\x1b[95m",
+	brightPurple: "\x1b[95m", // alias for bright magenta
+	brightCyan: "\x1b[96m",
+	brightWhite: "\x1b[97m",
+
+	// bold high intensity colors (1;90-97)
+	boldBrightBlack: "\x1b[1;90m",
+	boldGray: "\x1b[1;90m", // alias for bold bright black
+	boldBrightRed: "\x1b[1;91m",
+	boldBrightGreen: "\x1b[1;92m",
+	boldBrightYellow: "\x1b[1;93m",
+	boldBrightBlue: "\x1b[1;94m",
+	boldBrightMagenta: "\x1b[1;95m",
+	boldBrightPurple: "\x1b[1;95m", // alias for bold bright magenta
+	boldBrightCyan: "\x1b[1;96m",
+	boldBrightWhite: "\x1b[1;97m",
+
+	// high intensity background colors (100-107)
+	bgBrightBlack: "\x1b[100m",
+	bgGray: "\x1b[100m", // alias for bg bright black
+	bgBrightRed: "\x1b[101m",
+	bgBrightGreen: "\x1b[102m",
+	bgBrightYellow: "\x1b[103m",
+	bgBrightBlue: "\x1b[104m",
+	bgBrightMagenta: "\x1b[105m",
+	bgBrightPurple: "\x1b[105m", // alias for bg bright magenta
+	bgBrightCyan: "\x1b[106m",
+	bgBrightWhite: "\x1b[107m",
 } as const;
 
 const defaultConfig: Required<LoggerConfig> = {
@@ -73,7 +147,7 @@ const defaultConfig: Required<LoggerConfig> = {
 		fatal: "red",
 	},
 
-	customColors: {},
+	tagColors: {},
 	customPattern:
 		"{color:gray}{pretty-timestamp}{reset} {color:tagColor}[{tag}]{reset} {color:contextColor}({context}){reset} {data}",
 
@@ -159,20 +233,20 @@ function validateAndSanitizeConfig(
 		sanitized.levelColor = validLevelColors;
 	}
 
-	if (sanitized.customColors) {
-		const validCustomColors: Record<string, keyof typeof ansiColors> = {};
+	if (sanitized.tagColors) {
+		const validtagColors: Record<string, keyof typeof ansiColors> = {};
 
-		for (const [tag, color] of Object.entries(sanitized.customColors)) {
+		for (const [tag, color] of Object.entries(sanitized.tagColors)) {
 			if (!isValidColor(color)) {
 				warnings.push(
 					`Invalid color "${color}" for tag "${tag}" in ${source}, skipping`,
 				);
 				continue;
 			}
-			validCustomColors[tag] = color;
+			validtagColors[tag] = color;
 		}
 
-		sanitized.customColors = validCustomColors;
+		sanitized.tagColors = validtagColors;
 	}
 
 	if (warnings.length > 0) {
@@ -278,22 +352,22 @@ function loadEnvConfig(): LoggerConfig {
 		}
 	}
 
-	if (process.env.LOG_CUSTOM_COLORS) {
-		const colors = process.env.LOG_CUSTOM_COLORS.split(",");
-		const customColors: Record<string, keyof typeof ansiColors> = {};
+	if (process.env.LOG_TAG_COLORS) {
+		const colors = process.env.LOG_TAG_COLORS.split(",");
+		const tagColors: Record<string, keyof typeof ansiColors> = {};
 
 		for (const colorPair of colors) {
 			const [tag, colorName] = colorPair.split(":");
 
 			if (tag && colorName && isValidColor(colorName)) {
-				customColors[tag] = colorName;
+				tagColors[tag] = colorName;
 			} else {
 				console.warn(`[@atums/echo] Invalid custom color pair: ${colorPair}`);
 			}
 		}
 
-		if (Object.keys(customColors).length > 0) {
-			config.customColors = customColors;
+		if (Object.keys(tagColors).length > 0) {
+			config.tagColors = tagColors;
 		}
 	}
 

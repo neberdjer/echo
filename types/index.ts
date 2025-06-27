@@ -25,7 +25,7 @@ type LoggerConfig = {
 	levelColor?: Partial<Record<LogLevel, keyof typeof ansiColors>>;
 
 	customPattern?: string;
-	customColors?: Record<string, keyof typeof ansiColors>;
+	tagColors?: Record<string, keyof typeof ansiColors>;
 
 	prettyPrint?: boolean;
 };

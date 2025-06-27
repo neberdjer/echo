@@ -1,15 +1,15 @@
 import {
-	type WriteStream,
 	createWriteStream,
 	mkdirSync,
 	readdirSync,
 	unlinkSync,
+	type WriteStream,
 } from "node:fs";
 import { join } from "node:path";
 import { format } from "date-fns-tz";
 import { serializeLogData } from "#lib/char";
 
-import type { LogLevel, LoggerConfig } from "#types";
+import type { LoggerConfig, LogLevel } from "#types";
 
 class FileLogger {
 	private stream: WriteStream | null = null;

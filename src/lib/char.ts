@@ -4,9 +4,9 @@ import { format as formatDate } from "date-fns-tz";
 import { ansiColors, defaultLevelColor, logLevelValues } from "#lib/config";
 
 import type {
+	LoggerConfig,
 	LogLevel,
 	LogLevelValue,
-	LoggerConfig,
 	PatternContext,
 	PatternTokens,
 } from "#types";
@@ -201,7 +201,7 @@ function resolveColor(
 
 	if (colorKey === "tagColor" && tag) {
 		const normalizedTag = tag.toUpperCase();
-		return ansiColors[config.customColors?.[normalizedTag] ?? "green"] ?? "";
+		return ansiColors[config.tagColors?.[normalizedTag] ?? "green"] ?? "";
 	}
 
 	if (colorKey === "contextColor") {

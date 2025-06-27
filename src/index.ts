@@ -1,9 +1,9 @@
 import {
-	constants,
-	type Stats,
 	accessSync,
+	constants,
 	existsSync,
 	mkdirSync,
+	type Stats,
 	statSync,
 } from "node:fs";
 import { resolve } from "node:path";
@@ -24,7 +24,7 @@ import {
 } from "#lib/config";
 import { FileLogger } from "#lib/file";
 
-import type { LogLevel, LoggerConfig, PatternTokens } from "#types";
+import type { LoggerConfig, LogLevel, PatternTokens } from "#types";
 
 class Echo {
 	private readonly directory: string;
