@@ -2,17 +2,19 @@ stages:
     - quality
 
 biome:
+    image:
+        name: ghcr.io/biomejs/biome:latest
+        entrypoint: [""]
     stage: quality
-    tags:
-        - ubuntu-latest
-    image: node:20
-    before_script:
-        - curl -fsSL https://bun.sh/install | bash
-        - export BUN_INSTALL="$HOME/.bun"
-        - export PATH="$BUN_INSTALL/bin:$PATH"
     script:
-        - bun install
-        - bunx biome ci . --verbose
+        - biome ci --verbose
+        - biome ci --reporter=gitlab --colors=off > /tmp/code-quality.json
+        - cp /tmp/code-quality.json code-quality.json
+    artifacts:
+        reports:
+            codequality: code-quality.json
+        paths:
+            - code-quality.json
     rules:
-        - if: $CI_PIPELINE_SOURCE == "push"
-        - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+        - if: $CI_COMMIT_BRANCH
+        - if: $CI_MERGE_REQUEST_ID
