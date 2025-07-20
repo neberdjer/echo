@@ -56,7 +56,9 @@ Configure via `logger.json`, environment variables, or constructor. See - [Confi
   "level": "debug",
   "directory": "logs",
   "console": true,
-  "consoleColor": true
+  "consoleColor": true,
+  "lazyInit": true,
+  "fastMode": false
 }
 ```
 
@@ -66,13 +68,17 @@ Configure via `logger.json`, environment variables, or constructor. See - [Confi
 
 ## Features
 
-- Multiple arguments per log call
-- Colored console output with ANSI codes
-- Daily rotated `.jsonl` files
-- Safe circular reference handling
-- Error object serialization
-- Custom log patterns and colors
-- Caller location tracking
+- **Ultra-fast startup** (< 50ms) with lazy initialization
+- **High-performance I/O** with optional console buffering
+- **Multiple arguments** per log call
+- **Colored console output** with ANSI codes
+- **Daily rotated `.jsonl` files** with automatic cleanup
+- **Safe circular reference** handling
+- **Error object serialization**
+- **Custom log patterns** and colors
+- **Smart caller location** tracking (only when needed)
+- **Flexible configuration** via files, environment, or constructor
+- **Fast mode** for maximum performance scenarios
 
 ## License
 

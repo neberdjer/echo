@@ -28,7 +28,7 @@
 	},
 	"license": "BSD-3-Clause",
 	"devDependencies": {
-		"@biomejs/biome": "^2.0.6",
+		"@biomejs/biome": "^2.1.2",
 		"@types/bun": "latest",
 		"tsup": "latest"
 	},
@@ -55,6 +55,6 @@
 		"url": "https://heliopolis.live/atums/echo/issues"
 	},
 	"dependencies": {
-		"date-fns-tz": "latest"
+		"date-fns-tz": "^3.2.0"
 	}
 }

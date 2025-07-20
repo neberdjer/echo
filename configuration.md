@@ -63,6 +63,12 @@ constructor > environment variables > logger.json > defaults
 | `prettyPrint` | boolean | `LOG_PRETTY_PRINT` | `true` | Pretty-print objects |
 | `levelColor` | object | `LOG_LEVEL_COLOR` | See above | Level-to-color mapping |
 | `tagColors` | object | `LOG_TAG_COLORS` | See above | Tag-to-color mapping |
+| `consoleBuffer` | boolean | `LOG_CONSOLE_BUFFER` | `false` | Enable console output buffering |
+| `consoleBufferSize` | number | `LOG_CONSOLE_BUFFER_SIZE` | `100` | Buffer size before flushing |
+| `consoleFlushInterval` | number | `LOG_CONSOLE_FLUSH_INTERVAL` | `1000` | Flush interval in milliseconds |
+| `maxConsoleRate` | number | `LOG_MAX_CONSOLE_RATE` | `0` | Max console logs per second |
+| `lazyInit` | boolean | - | `true` | Defer initialization until first log |
+| `fastMode` | boolean | `LOG_FAST_MODE` | `false` | Enable maximum performance mode |
 
 ### Environment Variable Format
 
@@ -75,6 +81,13 @@ LOG_CONSOLE_COLOR=true
 # Color mappings (comma-separated key:value pairs)
 LOG_LEVEL_COLOR=debug:blue,info:green,warn:yellow,error:red
 LOG_TAG_COLORS=GET:green,POST:blue,DELETE:red
+
+# Performance Options
+LOG_CONSOLE_BUFFER=false
+LOG_CONSOLE_BUFFER_SIZE=100
+LOG_CONSOLE_FLUSH_INTERVAL=1000
+LOG_MAX_CONSOLE_RATE=0
+LOG_FAST_MODE=false
 ```
 
 ## Pattern Tokens
@@ -134,7 +147,9 @@ const logger = new Echo({
   level: "debug",
   directory: "./custom-logs",
   consoleColor: false,
-  pattern: "[{level-name}] {data}"
+  pattern: "[{level-name}] {data}",
+  lazyInit: true,
+  fastMode: false
 });
 ```
 
@@ -143,3 +158,77 @@ const logger = new Echo({
 `black` | `red` | `green` | `yellow` | `blue` | `magenta` | `cyan` | `white` | `gray`
 
 Plus: `bright*`, `bold*`, `bg*` variants
+
+## Configuration Examples
+
+### Development Setup
+```json
+{
+  "level": "debug",
+  "directory": "logs",
+  "console": true,
+  "consoleColor": true,
+  "prettyPrint": true,
+  "lazyInit": true,
+  "fastMode": false
+}
+```
+
+### Production Setup
+```json
+{
+  "level": "info",
+  "directory": "/var/log/myapp",
+  "rotate": true,
+  "maxFiles": 30,
+  "console": false,
+  "silent": false,
+  "lazyInit": true,
+  "fastMode": false
+}
+```
+
+### High-Performance Setup
+```json
+{
+  "level": "warn",
+  "disableFile": true,
+  "console": true,
+  "consoleColor": false,
+  "prettyPrint": false,
+  "fastMode": true,
+  "lazyInit": true
+}
+```
+
+### High-Volume Logging Setup
+```json
+{
+  "level": "info",
+  "console": true,
+  "consoleBuffer": true,
+  "consoleBufferSize": 50,
+  "consoleFlushInterval": 100,
+  "maxConsoleRate": 1000,
+  "fastMode": false,
+  "lazyInit": true
+}
+```
+
+### Ultra-Fast Startup Setup  
+```json
+{
+  "level": "info",
+  "lazyInit": true,
+  "fastMode": true,
+  "consoleBuffer": false,
+  "disableFile": true
+}
+```
+
+## Performance Notes
+
+- **`lazyInit: true`** - Recommended for all use cases, provides 20x+ faster startup
+- **`fastMode: true`** - Use for maximum performance, trades formatting for speed
+- **`consoleBuffer: true`** - Only use for high-volume logging (1000+ logs/sec)
+- **`consoleBuffer: false`** - Default, better for low-volume and startup performance

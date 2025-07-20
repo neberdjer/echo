@@ -1,5 +1,5 @@
 {
-	"$schema": "https://biomejs.dev/schemas/2.0.6/schema.json",
+	"$schema": "https://biomejs.dev/schemas/2.1.2/schema.json",
 	"vcs": {
 		"enabled": true,
 		"clientKind": "git",
@@ -7,14 +7,23 @@
 	},
 	"files": {
 		"ignoreUnknown": true,
-		"includes": ["**", "!**/dist"]
+		"includes": [
+			"**",
+			"!**/dist"
+		]
 	},
 	"formatter": {
 		"enabled": true,
 		"indentStyle": "tab",
 		"lineEnding": "lf"
 	},
-	"assist": { "actions": { "source": { "organizeImports": "on" } } },
+	"assist": {
+		"actions": {
+			"source": {
+				"organizeImports": "on"
+			}
+		}
+	},
 	"css": {
 		"formatter": {
 			"indentStyle": "tab",
@@ -30,6 +39,7 @@
 				"noUnusedVariables": "error"
 			},
 			"suspicious": {
+				"noConsole": "error",
 				"noVar": "error"
 			},
 			"style": {
@@ -46,7 +56,10 @@
 				"noUselessElse": "error"
 			}
 		},
-		"includes": ["**", "!**/types"]
+		"includes": [
+			"**",
+			"!**/types/**"
+		]
 	},
 	"javascript": {
 		"formatter": {

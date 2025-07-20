@@ -15,9 +15,14 @@ type LoggerConfig = {
 
 	console?: boolean;
 	consoleColor?: boolean;
+	consoleBuffer?: boolean;
+	consoleBufferSize?: number;
+	consoleFlushInterval?: number;
+	fastMode?: boolean;
+	maxConsoleRate?: number;
 
 	dateFormat?: string;
-	timezone?: string;
+	timezone?: "local" | string;
 
 	silent?: boolean;
 
@@ -28,11 +33,12 @@ type LoggerConfig = {
 	tagColors?: Record<string, keyof typeof ansiColors>;
 
 	prettyPrint?: boolean;
+	lazyInit?: boolean;
 };
 
 type PatternContext = {
 	level: LogLevel;
-	data: unknown;
+	data: unknown[];
 	config: Required<LoggerConfig>;
 };
 

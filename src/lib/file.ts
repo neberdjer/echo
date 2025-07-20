@@ -6,8 +6,8 @@ import {
 	type WriteStream,
 } from "node:fs";
 import { join } from "node:path";
-import { format } from "date-fns-tz";
 import { serializeLogData } from "#lib/char";
+import { EchoFileError } from "#lib/config";
 
 import type { LoggerConfig, LogLevel } from "#types";
 
@@ -27,13 +27,15 @@ class FileLogger {
 
 		if (this.config.fileNameFormat) {
 			try {
+				const { format } = require("date-fns-tz");
 				format(new Date(), this.config.fileNameFormat, {
 					timeZone: this.config.timezone,
 				});
 				this.fileNameFormat = this.config.fileNameFormat;
 			} catch (error) {
-				throw new Error(
-					`[@atums/echo] Invalid fileNameFormat: ${this.config.fileNameFormat}. Error: ${error instanceof Error ? error.message : "Unknown error"}`,
+				throw new EchoFileError(
+					`Invalid fileNameFormat: ${this.config.fileNameFormat}. Error: ${error instanceof Error ? error.message : "Unknown error"}`,
+					this.logDirectory,
 				);
 			}
 		}
@@ -70,7 +72,10 @@ class FileLogger {
 		}
 
 		if (this.config.maxFiles < 1) {
-			throw new Error("[@atums/echo] maxFiles must be >= 1 if set.");
+			throw new EchoFileError(
+				"maxFiles must be >= 1 if set",
+				this.logDirectory,
+			);
 		}
 
 		const fileRegex = this.generateFileRegex();
@@ -124,7 +129,12 @@ class FileLogger {
 
 		let path: string;
 		const dateStr = this.config.rotate
-			? format(now, this.fileNameFormat, { timeZone: this.config.timezone })
+			? (() => {
+					const { format } = require("date-fns-tz");
+					return format(now, this.fileNameFormat, {
+						timeZone: this.config.timezone,
+					});
+				})()
 			: undefined;
 
 		const needsRotation = this.config.rotate && this.date !== dateStr;
@@ -144,8 +154,13 @@ class FileLogger {
 		try {
 			this.stream?.write(line);
 		} catch (err) {
+			this.stream?.destroy();
+			this.stream = null;
 			if (this.config.console) {
-				throw new Error(`[@atums/echo] Failed to write to log file: ${err}`);
+				throw new EchoFileError(
+					`Failed to write to log file: ${err}`,
+					this.filePath,
+				);
 			}
 		}
 	}

@@ -1,6 +1,6 @@
+import { randomBytes } from "node:crypto";
 import { basename } from "node:path";
 import { format, inspect } from "node:util";
-import { format as formatDate } from "date-fns-tz";
 import { ansiColors, defaultLevelColor, logLevelValues } from "#lib/config";
 
 import type {
@@ -19,17 +19,26 @@ function getTimestamp(config: Required<LoggerConfig>): {
 
 	if (config.timezone === "local") {
 		return {
-			prettyTimestamp: formatDate(now, config.dateFormat),
+			prettyTimestamp: formatDateLazy(now, config.dateFormat),
 			timestamp: now.toISOString(),
 		};
 	}
 
 	return {
-		prettyTimestamp: formatDate(now, config.dateFormat, {
+		prettyTimestamp: formatDateLazy(now, config.dateFormat, {
 			timeZone: config.timezone,
 		}),
 		timestamp: now.toISOString(),
 	};
+}
+
+function formatDateLazy(
+	date: Date,
+	pattern: string,
+	options?: { timeZone?: string },
+): string {
+	const { format: formatDate } = require("date-fns-tz");
+	return formatDate(date, pattern, options);
 }
 
 function getCallerInfo(config: Required<LoggerConfig>): {
@@ -107,75 +116,56 @@ function parseStackTracePath(line: string): {
 	lineNumber: string;
 	columnNumber: string;
 } | null {
-	// remove "at " prefix and trim
 	const cleanLine = line.replace(/^\s*at\s+/, "").trim();
 
-	let pathPart: string;
-
-	// extract path from parentheses if present
 	const parenMatch = cleanLine.match(/\(([^)]+)\)$/);
-	if (parenMatch) {
-		pathPart = parenMatch[1];
-	} else {
-		pathPart = cleanLine;
-	}
+	const pathPart = parenMatch ? parenMatch[1] : cleanLine;
 
-	let match: RegExpMatchArray | null = null;
+	// unified regex that handles both Windows and Unix paths
+	const patterns = [
+		// Windows drive letter (C:\path or C:/path)
+		/^([a-zA-Z]:[/\\][^:]*):(\d+):(\d+)$/,
+		// UNC path (\\server\share\path)
+		/^(\\\\[^\\]+\\[^:]*):(\d+):(\d+)$/,
+		// Unix/Linux path (/path/to/file)
+		/^([^:]+):(\d+):(\d+)$/,
+	];
 
-	if (process.platform === "win32") {
-		// windows-specific parsing
-		// handle drive letters (C:) vs line numbers (:10:5)
-		match = pathPart.match(
-			/^((?:[a-zA-Z]:|\\\\[^\\]+\\[^\\]+|[^:]+)):(\d+):(\d+)$/,
-		);
-
-		if (!match) {
-			// try alternative windows format with forward slashes
-			match = pathPart.match(/^([a-zA-Z]:[^:]+):(\d+):(\d+)$/);
+	for (const pattern of patterns) {
+		const match = pathPart.match(pattern);
+		if (match) {
+			const [_, fullPath, lineNumber, columnNumber] = match;
+			return {
+				fullPath: fullPath.trim(),
+				lineNumber,
+				columnNumber,
+			};
 		}
-
-		if (!match) {
-			// try UNC path format
-			match = pathPart.match(/^(\\\\[^:]+):(\d+):(\d+)$/);
-		}
-	} else {
-		// unix-like systems (Linux, macOS)
-		match = pathPart.match(/^([^:]+):(\d+):(\d+)$/);
-	}
-
-	if (match) {
-		const [_, fullPath, lineNumber, columnNumber] = match;
-		return {
-			fullPath: fullPath.trim(),
-			lineNumber,
-			columnNumber,
-		};
 	}
 
 	return null;
 }
 
 function generateShortId(length = 8): string {
-	const chars =
-		"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
-	let id = "";
-
-	for (let i = 0; i < length; i++) {
-		const rand = Math.floor(Math.random() * chars.length);
-		id += chars[rand];
-	}
-
-	return id;
+	const bytes = randomBytes(Math.ceil((length * 3) / 4));
+	return bytes
+		.toString("base64")
+		.replace(/[+/]/g, (char) => (char === "+" ? "-" : "_"))
+		.slice(0, length);
 }
 
 function formatData(data: unknown, config: Required<LoggerConfig>): string {
+	if (config.fastMode) {
+		return String(data);
+	}
+
 	return config.prettyPrint && typeof data === "object" && data !== null
 		? inspect(data, {
-				depth: null,
-				colors: config.consoleColor,
-				breakLength: 1,
-				compact: false,
-			})
+			depth: null,
+			colors: config.consoleColor,
+			breakLength: 1,
+			compact: false,
+		})
 		: format(data);
 }
 
@@ -185,6 +175,22 @@ function getConsoleMethod(level: LogLevel): "log" | "warn" | "error" {
 	return "log";
 }
 
+const colorLookup: Record<
+	string,
+	(config: Required<LoggerConfig>, level?: LogLevel, tag?: string) => string
+> = {
+	levelColor: (config, level) =>
+		level
+			? (ansiColors[config.levelColor?.[level] ?? defaultLevelColor[level]] ??
+				"")
+			: "",
+	tagColor: (config, _, tag) =>
+		tag
+			? (ansiColors[config.tagColors?.[tag.toUpperCase()] ?? "green"] ?? "")
+			: "",
+	contextColor: () => ansiColors.cyan ?? "",
+};
+
 function resolveColor(
 	colorKey: string,
 	config: Required<LoggerConfig>,
@@ -193,19 +199,9 @@ function resolveColor(
 ): string {
 	if (!config.consoleColor) return "";
 
-	if (colorKey === "levelColor" && level) {
-		const colorForLevel =
-			config.levelColor?.[level] ?? defaultLevelColor[level];
-		return ansiColors[colorForLevel ?? ""] ?? "";
-	}
-
-	if (colorKey === "tagColor" && tag) {
-		const normalizedTag = tag.toUpperCase();
-		return ansiColors[config.tagColors?.[normalizedTag] ?? "green"] ?? "";
-	}
-
-	if (colorKey === "contextColor") {
-		return ansiColors.cyan ?? "";
+	const resolver = colorLookup[colorKey];
+	if (resolver) {
+		return resolver(config, level, tag);
 	}
 
 	return ansiColors[colorKey] ?? "";
@@ -339,29 +335,58 @@ function formatMultipleData(
 	dataArray: unknown[],
 	config: Required<LoggerConfig>,
 ): string {
-	return dataArray.map((item) => formatData(item, config)).join(" ");
+	if (config.fastMode) {
+		return dataArray.map(String).join(" ");
+	}
+
+	if (
+		config.prettyPrint &&
+		dataArray.some((item) => typeof item === "object" && item !== null)
+	) {
+		return dataArray.map((item) => formatData(item, config)).join(" ");
+	}
+	return format(...dataArray);
 }
 
 function parsePattern(ctx: PatternContext): string {
 	const { level, data, config } = ctx;
-	const { id, fileName, line, column, timestamp, prettyTimestamp } =
-		getCallerInfo(config);
+
+	if (config.fastMode) {
+		const resolvedData = Array.isArray(data)
+			? formatMultipleData(data, config)
+			: formatData(data, config);
+		return `${level.toUpperCase()}: ${resolvedData}`;
+	}
 
 	const resolvedData: string = Array.isArray(data)
 		? formatMultipleData(data, config)
 		: formatData(data, config);
 
+	// Only get caller info if pattern actually uses it
+	const needsCallerInfo =
+		config.pattern.includes("{file-name}") ||
+		config.pattern.includes("{line}") ||
+		config.pattern.includes("{column}") ||
+		config.pattern.includes("{id}");
+
+	let callerInfo: ReturnType<typeof getCallerInfo> | null = null;
+	if (needsCallerInfo) {
+		callerInfo = getCallerInfo(config);
+	}
+
+	const timestamps = getTimestamp(config);
 	const numericLevel: LogLevelValue = logLevelValues[level];
+
 	const tokens: PatternTokens = {
-		timestamp,
-		prettyTimestamp,
+		timestamp: timestamps.timestamp,
+		prettyTimestamp: timestamps.prettyTimestamp,
 		levelName: level.toUpperCase(),
 		level: String(numericLevel),
-		fileName,
-		line,
-		column,
+		fileName: callerInfo?.fileName ?? "unknown",
+		line: callerInfo?.line ?? "0",
+		column: callerInfo?.column ?? "0",
 		data: resolvedData,
-		id,
+		id: callerInfo?.id ?? "",
 	};
 	return processPattern(config.pattern, tokens, config, level);
 }
