@@ -326,6 +326,7 @@ function validateEnvValue(
 	value: string | undefined,
 	validator: (val: string) => boolean,
 ): string | undefined {
+	if (!key) return undefined;
 	if (!value) return undefined;
 	if (!validator(value)) {
 		console.warn(

@@ -6,6 +6,12 @@ interface ConsoleWriter {
 	destroy(): void;
 }
 
+function getConsoleMethod(level: LogLevel): "log" | "warn" | "error" {
+	if (level === "error" || level === "fatal") return "error";
+	if (level === "warn") return "warn";
+	return "log";
+}
+
 class BufferedConsoleWriter implements ConsoleWriter {
 	private buffer: Array<{
 		level: LogLevel;
@@ -84,14 +90,8 @@ class BufferedConsoleWriter implements ConsoleWriter {
 			}
 		} catch (_err) {
 			// Fallback to console if process.stdout fails
-			console[this.getConsoleMethod(level)](message);
+			console[getConsoleMethod(level)](message);
 		}
-	}
-
-	private getConsoleMethod(level: LogLevel): "log" | "warn" | "error" {
-		if (level === "error" || level === "fatal") return "error";
-		if (level === "warn") return "warn";
-		return "log";
 	}
 
 	async flush(): Promise<void> {
@@ -120,8 +120,6 @@ class BufferedConsoleWriter implements ConsoleWriter {
 }
 
 class DirectConsoleWriter implements ConsoleWriter {
-	constructor(private readonly config: Required<LoggerConfig>) { }
-
 	write(level: LogLevel, message: string): void {
 		setImmediate(() => {
 			const output = `${message}\n`;
@@ -134,19 +132,17 @@ class DirectConsoleWriter implements ConsoleWriter {
 				}
 			} catch (_err) {
 				// Fallback to console if process.stdout fails
-				console[this.getConsoleMethod(level)](message);
+				console[getConsoleMethod(level)](message);
 			}
 		});
 	}
 
-	private getConsoleMethod(level: LogLevel): "log" | "warn" | "error" {
-		if (level === "error" || level === "fatal") return "error";
-		if (level === "warn") return "warn";
-		return "log";
-	}
-
 	async flush(): Promise<void> {
 		return Promise.resolve();
+	}
+
+	async destroy(): Promise<void> {
+		// not needed
 	}
 }
 
@@ -154,7 +150,7 @@ function createConsoleWriter(config: Required<LoggerConfig>): ConsoleWriter {
 	if (config.consoleBuffer) {
 		return new BufferedConsoleWriter(config);
 	}
-	return new DirectConsoleWriter(config);
+	return new DirectConsoleWriter();
 }
 
 export { createConsoleWriter, type ConsoleWriter };

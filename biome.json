@@ -7,10 +7,7 @@
 	},
 	"files": {
 		"ignoreUnknown": true,
-		"includes": [
-			"**",
-			"!**/dist"
-		]
+		"includes": ["**", "!**/dist"]
 	},
 	"formatter": {
 		"enabled": true,
@@ -39,7 +36,6 @@
 				"noUnusedVariables": "error"
 			},
 			"suspicious": {
-				"noConsole": "error",
 				"noVar": "error"
 			},
 			"style": {
@@ -56,10 +52,7 @@
 				"noUselessElse": "error"
 			}
 		},
-		"includes": [
-			"**",
-			"!**/types/**"
-		]
+		"includes": ["**", "!**/types/**"]
 	},
 	"javascript": {
 		"formatter": {

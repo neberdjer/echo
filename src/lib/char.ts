@@ -161,11 +161,11 @@ function formatData(data: unknown, config: Required<LoggerConfig>): string {
 
 	return config.prettyPrint && typeof data === "object" && data !== null
 		? inspect(data, {
-			depth: null,
-			colors: config.consoleColor,
-			breakLength: 1,
-			compact: false,
-		})
+				depth: null,
+				colors: config.consoleColor,
+				breakLength: 1,
+				compact: false,
+			})
 		: format(data);
 }
 
