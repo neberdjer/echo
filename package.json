@@ -28,7 +28,7 @@
 	},
 	"license": "BSD-3-Clause",
 	"devDependencies": {
-		"@biomejs/biome": "^2.1.2",
+		"@biomejs/biome": "^2.2.5",
 		"@types/bun": "latest",
 		"tsup": "latest"
 	},
