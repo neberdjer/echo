@@ -8,6 +8,7 @@ import {
 import { join } from "node:path";
 import { serializeLogData } from "#lib/char";
 import { EchoFileError } from "#lib/config";
+import { formatDate } from "#lib/date";
 
 import type { LoggerConfig, LogLevel } from "#types";
 
@@ -27,8 +28,7 @@ class FileLogger {
 
 		if (this.config.fileNameFormat) {
 			try {
-				const { format } = require("date-fns-tz");
-				format(new Date(), this.config.fileNameFormat, {
+				formatDate(new Date(), this.config.fileNameFormat, {
 					timeZone: this.config.timezone,
 				});
 				this.fileNameFormat = this.config.fileNameFormat;
@@ -129,12 +129,9 @@ class FileLogger {
 
 		let path: string;
 		const dateStr = this.config.rotate
-			? (() => {
-					const { format } = require("date-fns-tz");
-					return format(now, this.fileNameFormat, {
-						timeZone: this.config.timezone,
-					});
-				})()
+			? formatDate(now, this.fileNameFormat, {
+					timeZone: this.config.timezone,
+				})
 			: undefined;
 
 		const needsRotation = this.config.rotate && this.date !== dateStr;

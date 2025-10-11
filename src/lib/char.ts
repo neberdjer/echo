@@ -2,6 +2,7 @@ import { randomBytes } from "node:crypto";
 import { basename } from "node:path";
 import { format, inspect } from "node:util";
 import { ansiColors, defaultLevelColor, logLevelValues } from "#lib/config";
+import { formatDate } from "#lib/date";
 
 import type {
 	LoggerConfig,
@@ -37,7 +38,6 @@ function formatDateLazy(
 	pattern: string,
 	options?: { timeZone?: string },
 ): string {
-	const { format: formatDate } = require("date-fns-tz");
 	return formatDate(date, pattern, options);
 }
 

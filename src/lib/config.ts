@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
+import { formatDate } from "#lib/date";
 
 import type { LoggerConfig, LogLevel } from "#types";
 
@@ -398,7 +399,6 @@ function loadEnvConfig(): LoggerConfig {
 		process.env.LOG_FILE_NAME_FORMAT,
 		(val) => {
 			try {
-				const { format: formatDate } = require("date-fns-tz");
 				formatDate(new Date(), val);
 				return true;
 			} catch {
@@ -417,7 +417,6 @@ function loadEnvConfig(): LoggerConfig {
 		process.env.LOG_DATE_FORMAT,
 		(val) => {
 			try {
-				const { format: formatDate } = require("date-fns-tz");
 				formatDate(new Date(), val);
 				return true;
 			} catch {
